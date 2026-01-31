@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Gestion des Formations{% endblock %}</title>
-    {% load static %}
+    
     <!-- CSS -->
+    {% load static %}
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
     <link rel="stylesheet" href="{% static 'css/forms.css' %}">
@@ -19,7 +20,6 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    
     
     <div class="app-container">
         <!-- SIDEBAR -->
@@ -114,28 +114,24 @@
                         <span id="current-date"></span>
                     </div>
                     
-                    <div class="header-search">
-                        <i class="fas fa-search"></i>
-                        <input type="text" placeholder="Rechercher..." id="global-search">
-                    </div>
+                    <!-- SEARCH BAR SUPPRIMÉE -->
                     
-                    <div class="header-notifications">
-                        <i class="far fa-bell"></i>
-                        <span class="notification-badge">3</span>
-                    </div>
+                    <!-- NOTIFICATIONS ICON SUPPRIMÉE -->
                     
                     <div class="header-profile">
-                        {% if user.directeur_profile.photo %}
-                            <img src="{{ user.directeur_profile.photo.url }}" alt="Profile">
-                        {% elif user.responsable_profile.photo %}
-                            <img src="{{ user.responsable_profile.photo.url }}" alt="Profile">
-                        {% else %}
-                            <div class="profile-avatar">
-                                {{ user.first_name.0|default:user.username.0 }}{{ user.last_name.0 }}
-                            </div>
+                        {% if user.is_authenticated %}
+                            {% if user.directeur_profile.photo %}
+                                <img src="{{ user.directeur_profile.photo.url }}" alt="Profile">
+                            {% elif user.responsable_profile.photo %}
+                                <img src="{{ user.responsable_profile.photo.url }}" alt="Profile">
+                            {% else %}
+                                <div class="profile-avatar">
+                                    {{ user.first_name.0|default:user.username.0 }}{{ user.last_name.0 }}
+                                </div>
+                            {% endif %}
+                            <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
                         {% endif %}
-                        <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
-                        <i class="fas fa-chevron-down"></i>
                     </div>
                 </div>
             </header>
@@ -171,15 +167,24 @@
         // Date actuelle dans le header
         function updateCurrentDate() {
             const dateElement = document.getElementById('current-date');
-            const options = { year: 'numeric', month: 'long', day: 'numeric' };
-            const currentDate = new Date().toLocaleDateString('fr-FR', options);
-            dateElement.textContent = currentDate;
+            if (dateElement) {
+                const options = { 
+                    weekday: 'long',
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                };
+                const currentDate = new Date().toLocaleDateString('fr-FR', options);
+                dateElement.textContent = currentDate;
+            }
         }
         
         // Fermer les alertes
         document.querySelectorAll('.alert-close').forEach(btn => {
             btn.addEventListener('click', function() {
-                this.parentElement.style.display = 'none';
+                this.parentElement.style.opacity = '0';
+                this.parentElement.style.transform = 'translateY(-20px)';
+                setTimeout(() => this.parentElement.remove(), 300);
             });
         });
         
@@ -187,12 +192,15 @@
         setTimeout(() => {
             document.querySelectorAll('.alert').forEach(alert => {
                 alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
                 setTimeout(() => alert.remove(), 300);
             });
         }, 5000);
         
-        // Initialiser la date
-        updateCurrentDate();
+        // Initialiser la date au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentDate();
+        });
     </script>
 </body>
 </html>
