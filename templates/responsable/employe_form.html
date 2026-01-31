@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Employé{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h2><i class="fas fa-{% if action == 'Créer' %}user-plus{% else %}user-edit{% endif %}"></i> {{ action }} un Employé</h2>
+        <a href="{% url 'responsable_employes_list' %}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+    
+    <div class="form-card">
+        <form method="post" enctype="multipart/form-data" class="custom-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h3 class="form-section-title">Informations Personnelles</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.nom.label }}</label>
+                        {{ form.nom }}
+                        {% if form.nom.errors %}
+                            <span class="form-error">{{ form.nom.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>{{ form.prenom.label }}</label>
+                        {{ form.prenom }}
+                        {% if form.prenom.errors %}
+                            <span class="form-error">{{ form.prenom.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <span class="form-error">{{ form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>{{ form.telephone.label }}</label>
+                        {{ form.telephone }}
+                        {% if form.telephone.errors %}
+                            <span class="form-error">{{ form.telephone.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label>{{ form.photo.label }}</label>
+                        {{ form.photo }}
+                        {% if form.photo.errors %}
+                            <span class="form-error">{{ form.photo.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3 class="form-section-title">Informations Professionnelles</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.direction.label }}</label>
+                        {{ form.direction }}
+                        {% if form.direction.errors %}
+                            <span class="form-error">{{ form.direction.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>{{ form.poste.label }}</label>
+                        {{ form.poste }}
+                        {% if form.poste.errors %}
+                            <span class="form-error">{{ form.poste.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>{{ form.date_embauche.label }}</label>
+                        {{ form.date_embauche }}
+                        {% if form.date_embauche.errors %}
+                            <span class="form-error">{{ form.date_embauche.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        {{ form.actif }}
+                        <label for="id_actif" style="margin-left: 8px; margin-bottom: 0;">{{ form.actif.label }}</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'responsable_employes_list' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> {{ action }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-container {
+        padding: 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .form-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .form-header h2 {
+        font-size: 28px;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .btn-back {
+        padding: 10px 20px;
+        background: #f7fafc;
+        color: #4a5568;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .btn-back:hover {
+        background: #edf2f7;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .form-section {
+        margin-bottom: 40px;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #f7fafc;
+    }
+    
+    .form-section:last-of-type {
+        border-bottom: none;
+    }
+    
+    .form-section-title {
+        font-size: 18px;
+        color: #2d3748;
+        margin-bottom: 24px;
+        font-weight: 600;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .form-group label {
+        font-weight: 500;
+        color: #2d3748;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-error {
+        color: #e53e3e;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+    
+    .checkbox-group {
+        flex-direction: row;
+        align-items: center;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 2px solid #f7fafc;
+    }
+    
+    .btn-cancel {
+        padding: 12px 32px;
+        background: #f7fafc;
+        color: #4a5568;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    
+    .btn-cancel:hover {
+        background: #edf2f7;
+    }
+    
+    .btn-submit {
+        padding: 12px 32px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,475 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Demande - Directeur{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h2><i class="fas fa-plus-circle"></i> Nouvelle Demande de Formation</h2>
+        <a href="{% url 'directeur_dashboard' %}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+    
+    <div class="form-card">
+        <div class="form-alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>Rappel des règles :</strong>
+                <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                    <li>Vous devez sélectionner entre <strong>1 et 3 formations</strong></li>
+                    <li>Vous devez sélectionner entre <strong>2 et 10 employés</strong></li>
+                    <li>Une seule demande est autorisée par directeur</li>
+                </ul>
+            </div>
+        </div>
+        
+        <form method="post" id="demandeForm" class="custom-form">
+            {% csrf_token %}
+            
+            <!-- SECTION FORMATIONS -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <div class="form-section-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div>
+                        <h3 class="form-section-title">Sélection des Formations</h3>
+                        <p class="form-section-subtitle">Choisissez entre 1 et 3 formations maximum</p>
+                    </div>
+                </div>
+                
+                <div class="form-counter">
+                    <span class="counter-label">Formations sélectionnées :</span>
+                    <span class="counter-value" id="formationsCounter">0 / 3</span>
+                </div>
+                
+                <div class="formations-grid">
+                    {% for formation in form.formations.field.queryset %}
+                    <label class="formation-card">
+                        <input type="checkbox" name="formations" value="{{ formation.id }}" class="formation-checkbox-input">
+                        <div class="formation-card-content">
+                            <div class="formation-card-header">
+                                <h4>{{ formation.titre }}</h4>
+                                <div class="formation-badge">{{ formation.domaine }}</div>
+                            </div>
+                            <div class="formation-card-body">
+                                <p class="formation-organisme">
+                                    <i class="fas fa-building"></i> {{ formation.organisme }}
+                                </p>
+                                <p class="formation-dates">
+                                    <i class="fas fa-calendar"></i> 
+                                    {{ formation.date_debut|date:"d/m/Y" }} - {{ formation.date_fin|date:"d/m/Y" }}
+                                </p>
+                                <p class="formation-lieu">
+                                    <i class="fas fa-map-marker-alt"></i> {{ formation.lieu }}
+                                </p>
+                            </div>
+                            <div class="formation-card-footer">
+                                <span class="formation-budget">
+                                    <i class="fas fa-money-bill-wave"></i> {{ formation.budget_unitaire|floatformat:2 }} TND
+                                </span>
+                                <span class="formation-duree">
+                                    <i class="fas fa-clock"></i> {{ formation.duree_jours }} jours
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                
+                {% if form.formations.errors %}
+                <div class="form-error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ form.formations.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- SECTION EMPLOYÉS -->
+            <div class="form-section">
+                <div class="form-section-header">
+                    <div class="form-section-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <h3 class="form-section-title">Sélection des Employés</h3>
+                        <p class="form-section-subtitle">Choisissez entre 2 et 10 employés de votre direction</p>
+                    </div>
+                </div>
+                
+                <div class="form-counter">
+                    <span class="counter-label">Employés sélectionnés :</span>
+                    <span class="counter-value" id="employesCounter">0 / 10</span>
+                </div>
+                
+                <div class="employes-grid">
+                    {% for employe in form.employes.field.queryset %}
+                    <label class="employe-card">
+                        <input type="checkbox" name="employes" value="{{ employe.id }}" class="employe-checkbox-input">
+                        <div class="employe-card-content">
+                            <div class="employe-avatar">
+                                {% if employe.photo %}
+                                <img src="{{ employe.photo.url }}" alt="{{ employe.get_full_name }}">
+                                {% else %}
+                                <div class="avatar-placeholder">{{ employe.prenom.0 }}{{ employe.nom.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="employe-info">
+                                <h4>{{ employe.get_full_name }}</h4>
+                                <p class="employe-poste">{{ employe.poste }}</p>
+                                <p class="employe-email"><i class="fas fa-envelope"></i> {{ employe.email }}</p>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                
+                {% if form.employes.errors %}
+                <div class="form-error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ form.employes.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- SECTION COMMENTAIRE -->
+            <div class="form-section">
+                <div class="form-group full-width">
+                    <label>{{ form.commentaire_directeur.label }}</label>
+                    {{ form.commentaire_directeur }}
+                </div>
+            </div>
+            
+            <!-- ACTIONS -->
+            <div class="form-actions">
+                <a href="{% url 'directeur_dashboard' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+                <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                    <i class="fas fa-paper-plane"></i> Soumettre la demande
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-alert {
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    
+    .alert-info {
+        background: #BEE3F8;
+        color: #2C5282;
+        border-left: 4px solid #4299E1;
+    }
+    
+    .form-alert i {
+        font-size: 24px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    
+    .form-alert ul {
+        color: #2C5282;
+        font-size: 14px;
+    }
+    
+    .form-section-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    
+    .form-section-subtitle {
+        color: #718096;
+        font-size: 14px;
+        margin: 4px 0 0 0;
+    }
+    
+    /* FORMATIONS GRID */
+    .formations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .formation-card {
+        background: white;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: block;
+    }
+    
+    .formation-card:hover {
+        border-color: #CBD5E0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+    }
+    
+    .formation-checkbox-input {
+        display: none;
+    }
+    
+    .formation-checkbox-input:checked + .formation-card-content {
+        border-color: #5A67D8;
+        background: #EBF4FF;
+    }
+    
+    .formation-card-content {
+        border: 3px solid transparent;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .formation-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    
+    .formation-card-header h4 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #2D3748;
+        flex: 1;
+    }
+    
+    .formation-badge {
+        padding: 4px 12px;
+        background: #C6F6D5;
+        color: #22543D;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    
+    .formation-card-body p {
+        margin: 8px 0;
+        font-size: 14px;
+        color: #4A5568;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .formation-card-body i {
+        color: #A0AEC0;
+        width: 16px;
+    }
+    
+    .formation-card-footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #E2E8F0;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    .formation-budget {
+        color: #5A67D8;
+    }
+    
+    .formation-duree {
+        color: #718096;
+    }
+    
+    /* EMPLOYÉS GRID */
+    .employes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+    }
+    
+    .employe-card {
+        background: white;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: block;
+    }
+    
+    .employe-card:hover {
+        border-color: #CBD5E0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    
+    .employe-checkbox-input {
+        display: none;
+    }
+    
+    .employe-checkbox-input:checked + .employe-card-content {
+        border-color: #48BB78;
+        background: #C6F6D5;
+    }
+    
+    .employe-card-content {
+        border: 3px solid transparent;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: all 0.3s ease;
+    }
+    
+    .employe-avatar {
+        width: 60px;
+        height: 60px;
+        flex-shrink: 0;
+    }
+    
+    .employe-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 20px;
+    }
+    
+    .employe-info {
+        flex: 1;
+    }
+    
+    .employe-info h4 {
+        margin: 0 0 4px 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: #2D3748;
+    }
+    
+    .employe-poste {
+        margin: 0 0 8px 0;
+        font-size: 13px;
+        color: #718096;
+    }
+    
+    .employe-email {
+        margin: 0;
+        font-size: 12px;
+        color: #A0AEC0;
+    }
+    
+    .form-error-message {
+        background: #FED7D7;
+        color: #742A2A;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+    }
+</style>
+
+<script>
+    // Compteurs et validation
+    const formationsCheckboxes = document.querySelectorAll('.formation-checkbox-input');
+    const employesCheckboxes = document.querySelectorAll('.employe-checkbox-input');
+    const formationsCounter = document.getElementById('formationsCounter');
+    const employesCounter = document.getElementById('employesCounter');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    function updateCounters() {
+        const formationsCount = document.querySelectorAll('.formation-checkbox-input:checked').length;
+        const employesCount = document.querySelectorAll('.employe-checkbox-input:checked').length;
+        
+        // Update counters
+        formationsCounter.textContent = `${formationsCount} / 3`;
+        employesCounter.textContent = `${employesCount} / 10`;
+        
+        // Update counter colors
+        if (formationsCount >= 1 && formationsCount <= 3) {
+            formationsCounter.style.color = '#48BB78';
+            formationsCounter.classList.remove('error');
+        } else {
+            formationsCounter.style.color = '#E53E3E';
+            formationsCounter.classList.add('error');
+        }
+        
+        if (employesCount >= 2 && employesCount <= 10) {
+            employesCounter.style.color = '#48BB78';
+            employesCounter.classList.remove('error');
+        } else {
+            employesCounter.style.color = '#E53E3E';
+            employesCounter.classList.add('error');
+        }
+        
+        // Enable/disable submit button
+        const isValid = (formationsCount >= 1 && formationsCount <= 3) && 
+                       (employesCount >= 2 && employesCount <= 10);
+        submitBtn.disabled = !isValid;
+        
+        if (isValid) {
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+        } else {
+            submitBtn.style.opacity = '0.5';
+            submitBtn.style.cursor = 'not-allowed';
+        }
+    }
+    
+    // Limiter les formations à 3
+    formationsCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const checkedCount = document.querySelectorAll('.formation-checkbox-input:checked').length;
+            if (checkedCount > 3) {
+                this.checked = false;
+                alert('Vous ne pouvez sélectionner que 3 formations maximum');
+            }
+            updateCounters();
+        });
+    });
+    
+    // Limiter les employés à 10
+    employesCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const checkedCount = document.querySelectorAll('.employe-checkbox-input:checked').length;
+            if (checkedCount > 10) {
+                this.checked = false;
+                alert('Vous ne pouvez sélectionner que 10 employés maximum');
+            }
+            updateCounters();
+        });
+    });
+    
+    // Initial check
+    updateCounters();
+</script>
+{% endblock %}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion des Formations{% endblock %}</title>
+    {% load static %}
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+    
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    
+    
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>FORMAPP</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                {% if user.is_authenticated %}
+                    {% if user.directeur_profile %}
+                        <!-- Navigation Directeur -->
+                        <a href="{% url 'directeur_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'directeur_dashboard' %}active{% endif %}">
+                            <i class="fas fa-th-large"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        
+                        <a href="{% url 'directeur_profil' %}" class="nav-item {% if request.resolver_match.url_name == 'directeur_profil' %}active{% endif %}">
+                            <i class="fas fa-user"></i>
+                            <span>Mon Profil</span>
+                        </a>
+                        
+                        <a href="{% url 'directeur_mes_demandes' %}" class="nav-item {% if 'demande' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Mes Demandes</span>
+                        </a>
+                        
+                        {% if not user.directeur_profile.a_deja_demande %}
+                        <a href="{% url 'directeur_nouvelle_demande' %}" class="nav-item {% if request.resolver_match.url_name == 'directeur_nouvelle_demande' %}active{% endif %}">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Nouvelle Demande</span>
+                        </a>
+                        {% endif %}
+                        
+                    {% elif user.responsable_profile %}
+                        <!-- Navigation Responsable -->
+                        <a href="{% url 'responsable_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'responsable_dashboard' %}active{% endif %}">
+                            <i class="fas fa-th-large"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        
+                        <a href="{% url 'responsable_formations_list' %}" class="nav-item {% if 'formation' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-book"></i>
+                            <span>Formations</span>
+                        </a>
+                        
+                        <a href="{% url 'responsable_demandes_list' %}" class="nav-item {% if 'demande' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-tasks"></i>
+                            <span>Demandes</span>
+                        </a>
+                        
+                        <a href="{% url 'responsable_employes_list' %}" class="nav-item {% if 'employe' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-users"></i>
+                            <span>Employés</span>
+                        </a>
+                        
+                        <a href="{% url 'responsable_resultat_final' %}" class="nav-item {% if request.resolver_match.url_name == 'responsable_resultat_final' %}active{% endif %}">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Résultat Final</span>
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="{% url 'logout' %}" class="nav-item logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="header-greeting">
+                        {% if user.is_authenticated %}
+                            Bonjour {{ user.get_full_name|default:user.username }},
+                        {% endif %}
+                    </h1>
+                    <p class="header-subtitle">Bienvenue !</p>
+                </div>
+                
+                <div class="header-right">
+                    <div class="header-date">
+                        <i class="far fa-calendar"></i>
+                        <span id="current-date"></span>
+                    </div>
+                    
+                    <div class="header-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Rechercher..." id="global-search">
+                    </div>
+                    
+                    <div class="header-notifications">
+                        <i class="far fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    
+                    <div class="header-profile">
+                        {% if user.directeur_profile.photo %}
+                            <img src="{{ user.directeur_profile.photo.url }}" alt="Profile">
+                        {% elif user.responsable_profile.photo %}
+                            <img src="{{ user.responsable_profile.photo.url }}" alt="Profile">
+                        {% else %}
+                            <div class="profile-avatar">
+                                {{ user.first_name.0|default:user.username.0 }}{{ user.last_name.0 }}
+                            </div>
+                        {% endif %}
+                        <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- MESSAGES -->
+            {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                            <span>{{ message }}</span>
+                            <button class="alert-close">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <!-- PAGE CONTENT -->
+            <div class="content-wrapper">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="{% static 'js/dashboard.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{% static 'js/charts.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+        // Date actuelle dans le header
+        function updateCurrentDate() {
+            const dateElement = document.getElementById('current-date');
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const currentDate = new Date().toLocaleDateString('fr-FR', options);
+            dateElement.textContent = currentDate;
+        }
+        
+        // Fermer les alertes
+        document.querySelectorAll('.alert-close').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.parentElement.style.display = 'none';
+            });
+        });
+        
+        // Auto-hide messages après 5 secondes
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+        
+        // Initialiser la date
+        updateCurrentDate();
+    </script>
+</body>
+</html>

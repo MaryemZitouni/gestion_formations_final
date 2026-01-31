@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Employés - Gestion des Formations{% endblock %}
+
+{% block content %}
+<div class="list-container">
+    <div class="list-header">
+        <div class="list-header-left">
+            <h2><i class="fas fa-users"></i> Gestion des Employés</h2>
+            <p class="list-subtitle">{{ employes.count }} employé(s) actif(s)</p>
+        </div>
+        <div class="list-header-right">
+            <a href="{% url 'responsable_employe_create' %}" class="btn-primary">
+                <i class="fas fa-user-plus"></i> Nouvel Employé
+            </a>
+        </div>
+    </div>
+    
+    <!-- SEARCH BAR -->
+    <div class="search-filter-bar">
+        <form method="get" class="search-form">
+            <div class="search-input-group">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" placeholder="Rechercher un employé..." value="{{ search_query }}" class="search-input">
+            </div>
+            <button type="submit" class="btn-search">Rechercher</button>
+        </form>
+    </div>
+    
+    <!-- EMPLOYES TABLE -->
+    <div class="data-table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Nom Complet</th>
+                    <th>Direction</th>
+                    <th>Poste</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Date d'embauche</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employe in employes %}
+                <tr>
+                    <td>
+                        {% if employe.photo %}
+                        <img src="{{ employe.photo.url }}" alt="{{ employe.get_full_name }}" class="employe-photo-table">
+                        {% else %}
+                        <div class="employe-avatar-table">{{ employe.prenom.0 }}{{ employe.nom.0 }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="table-title">
+                            <span><strong>{{ employe.get_full_name }}</strong></span>
+                        </div>
+                    </td>
+                    <td><span class="badge-direction">{{ employe.direction.nom }}</span></td>
+                    <td>{{ employe.poste }}</td>
+                    <td>{{ employe.email }}</td>
+                    <td>{{ employe.telephone|default:"—" }}</td>
+                    <td>{{ employe.date_embauche|date:"d/m/Y" }}</td>
+                    <td>
+                        {% if employe.actif %}
+                            <span class="status-badge status-acceptee">Actif</span>
+                        {% else %}
+                            <span class="status-badge status-refusee">Inactif</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'responsable_employe_edit' employe.id %}" class="btn-action btn-edit" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'responsable_employe_delete' employe.id %}" class="btn-action btn-delete" title="Désactiver">
+                                <i class="fas fa-user-slash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Aucun employé trouvé</p>
+                        <a href="{% url 'responsable_employe_create' %}" class="btn-primary">Ajouter un employé</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .list-container {
+        padding: 20px;
+    }
+    
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .list-header h2 {
+        font-size: 28px;
+        color: #2d3748;
+        margin: 0;
+    }
+    
+    .list-subtitle {
+        color: #718096;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+    
+    .search-filter-bar {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .search-form {
+        display: flex;
+        gap: 12px;
+    }
+    
+    .search-input-group {
+        flex: 1;
+        position: relative;
+    }
+    
+    .search-input-group i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 12px 16px 12px 44px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: border-color 0.3s;
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: #5A67D8;
+    }
+    
+    .btn-search {
+        padding: 12px 32px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .btn-search:hover {
+        transform: translateY(-2px);
+    }
+    
+    .data-table-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .data-table thead {
+        background: #f7fafc;
+    }
+    
+    .data-table th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    
+    .data-table td {
+        padding: 16px;
+        border-bottom: 1px solid #f7fafc;
+        font-size: 14px;
+        color: #4a5568;
+    }
+    
+    .data-table tbody tr:hover {
+        background: #f7fafc;
+    }
+    
+    .employe-photo-table {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .employe-avatar-table {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 16px;
+    }
+    
+    .table-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        color: #2d3748;
+    }
+    
+    .badge-direction {
+        display: inline-block;
+        padding: 4px 12px;
+        background: #ebf4ff;
+        color: #5A67D8;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+    
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .btn-edit {
+        background: #ebf4ff;
+        color: #5A67D8;
+    }
+    
+    .btn-edit:hover {
+        background: #5A67D8;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #fed7d7;
+        color: #e53e3e;
+    }
+    
+    .btn-delete:hover {
+        background: #e53e3e;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px !important;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #cbd5e0;
+        margin-bottom: 16px;
+    }
+    
+    .empty-state p {
+        color: #718096;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}

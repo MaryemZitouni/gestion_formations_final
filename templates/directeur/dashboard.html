@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Directeur - Gestion des Formations{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- STATS CARDS -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">Total Demandes</h3>
+                <p class="stat-value">{{ nb_demandes }}</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> Actif
+                </span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">Demandes Acceptées</h3>
+                <p class="stat-value">{{ nb_acceptees }}</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> +{{ nb_acceptees }}
+                </span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-pink">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">En Attente</h3>
+                <p class="stat-value">{{ nb_en_attente }}</p>
+                <span class="stat-change {% if nb_en_attente > 0 %}negative{% endif %}">
+                    <i class="fas fa-arrow-down"></i> {{ nb_en_attente }}
+                </span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-purple">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">Employés</h3>
+                <p class="stat-value">{{ nb_employes }}</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> +15%
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MAIN DASHBOARD ROW -->
+    <div class="dashboard-row">
+        <!-- ACTIVITY CHART -->
+        <div class="dashboard-card chart-card">
+            <div class="card-header">
+                <h3 class="card-title">État des Demandes</h3>
+                <select class="chart-filter">
+                    <option>Ce mois</option>
+                    <option>3 derniers mois</option>
+                    <option>6 derniers mois</option>
+                </select>
+            </div>
+            <div class="card-body">
+                <canvas id="demandesChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- ACTIVITY PIE -->
+        <div class="dashboard-card activity-card">
+            <div class="card-header">
+                <h3 class="card-title">Budget Total</h3>
+                <select class="chart-filter">
+                    <option>Ce mois</option>
+                </select>
+            </div>
+            <div class="card-body">
+                <div class="activity-chart">
+                    <canvas id="budgetChart"></canvas>
+                    <div class="activity-total">
+                        <p class="activity-amount">{{ budget_total|floatformat:2 }} TND</p>
+                        <p class="activity-label">Budget</p>
+                    </div>
+                </div>
+                <div class="activity-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #5A67D8;"></span>
+                        <span class="legend-label">Acceptées</span>
+                        <span class="legend-value">{{ nb_acceptees }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #F687B3;"></span>
+                        <span class="legend-label">En attente</span>
+                        <span class="legend-value">{{ nb_en_attente }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #48BB78;"></span>
+                        <span class="legend-label">Refusées</span>
+                        <span class="legend-value">{{ nb_refusees }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BOTTOM ROW -->
+    <div class="dashboard-row">
+        <!-- TRANSACTION HISTORY -->
+        <div class="dashboard-card transaction-card">
+            <div class="card-header">
+                <h3 class="card-title">Historique des Demandes</h3>
+                <div class="transaction-tabs">
+                    <button class="tab-btn active">Récentes</button>
+                    <button class="tab-btn">Anciennes</button>
+                    <button class="tab-btn">Plus</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Formations</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for demande in dernieres_demandes %}
+                        <tr>
+                            <td>
+                                <div class="transaction-receiver">
+                                    <div class="receiver-icon">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                    <span>{{ demande.get_nb_formations }} Formation(s)</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="transaction-type">Demande</span>
+                            </td>
+                            <td>{{ demande.date_demande|date:"d M Y" }}</td>
+                            <td>
+                                <span class="status-badge status-{{ demande.statut }}">
+                                    {{ demande.get_statut_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-inbox" style="font-size: 48px; color: #cbd5e0; margin-bottom: 16px;"></i>
+                                <p style="color: #718096;">Aucune demande pour le moment</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- MY GOALS -->
+        <div class="dashboard-card goals-card">
+            <div class="card-header">
+                <h3 class="card-title">Mes Actions</h3>
+                {% if peut_faire_demande %}
+                <a href="{% url 'directeur_nouvelle_demande' %}" class="add-goal-btn">
+                    Nouvelle Demande
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="goal-item">
+                    <div class="goal-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="goal-content">
+                        <h4 class="goal-title">Formations</h4>
+                        <p class="goal-amount">{{ nb_demandes }} demande(s)</p>
+                        <div class="goal-progress">
+                            <div class="progress-bar" style="width: widthratio nb_acceptees nb_demandes 100 ;"></div>
+                        </div>
+                    </div>
+                    <span class="goal-percentage">{% if nb_demandes > 0 %}{% widthratio nb_acceptees nb_demandes 100 %}{% else %}0{% endif %}%</span>
+                </div>
+                
+                <div class="goal-item">
+                    <div class="goal-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="goal-content">
+                        <h4 class="goal-title">Employés</h4>
+                        <p class="goal-amount">{{ nb_employes }} employés</p>
+                        <div class="goal-progress">
+                            <div class="progress-bar" style="width: 65%; background: #48BB78;"></div>
+                        </div>
+                    </div>
+                    <span class="goal-percentage">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Chart des demandes
+    const ctxDemandes = document.getElementById('demandesChart').getContext('2d');
+    new Chart(ctxDemandes, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil'],
+            datasets: [{
+                label: 'Demandes',
+                data: [0, 0, 0, 0, 0,  nb_demandes ,  nb_demandes ],
+                borderColor: '#5A67D8',
+                backgroundColor: 'rgba(90, 103, 216, 0.1)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(203, 213, 224, 0.3)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+    
+    // Chart du budget
+    const ctxBudget = document.getElementById('budgetChart').getContext('2d');
+    new Chart(ctxBudget, {
+        type: 'doughnut',
+        data: {
+            labels: ['Acceptées', 'En attente', 'Refusées'],
+            datasets: [{
+                data: [nb_acceptees ,  nb_en_attente ,  nb_refusees ],
+                backgroundColor: ['#5A67D8', '#F687B3', '#48BB78'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon Profil - Directeur{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <h2><i class="fas fa-user-circle"></i> Mon Profil</h2>
+    </div>
+    
+    <div class="profile-content">
+        <div class="profile-card">
+            <div class="profile-avatar-section">
+                {% if directeur.photo %}
+                    <img src="{{ directeur.photo.url }}" alt="Photo" class="profile-avatar-large">
+                {% else %}
+                    <div class="profile-avatar-large-placeholder">
+                        {{ user.first_name.0 }}{{ user.last_name.0 }}
+                    </div>
+                {% endif %}
+                <h3>{{ user.get_full_name }}</h3>
+                <p class="profile-role">Directeur - {{ directeur.direction.nom }}</p>
+            </div>
+            
+            <div class="profile-info-section">
+                <h4>Informations Personnelles</h4>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <span class="info-label">Email</span>
+                            <span class="info-value">{{ user.email }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <span class="info-label">Téléphone</span>
+                            <span class="info-value">{{ directeur.telephone|default:"Non renseigné" }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="fas fa-building"></i>
+                        <div>
+                            <span class="info-label">Direction</span>
+                            <span class="info-value">{{ directeur.direction.nom }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <div>
+                            <span class="info-label">Date de nomination</span>
+                            <span class="info-value">{{ directeur.date_nomination|date:"d/m/Y"|default:"Non renseignée" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-edit-section">
+                <h4>Modifier mes informations</h4>
+                <form method="post" enctype="multipart/form-data" class="profile-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>{{ form.telephone.label }}</label>
+                            {{ form.telephone }}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>{{ form.date_nomination.label }}</label>
+                            {{ form.date_nomination }}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>{{ form.photo.label }}</label>
+                        {{ form.photo }}
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Enregistrer les modifications
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        padding: 20px;
+    }
+    
+    .profile-header h2 {
+        font-size: 28px;
+        color: #2d3748;
+        margin-bottom: 30px;
+    }
+    
+    .profile-card {
+        background: white;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .profile-avatar-section {
+        text-align: center;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #f7fafc;
+        margin-bottom: 30px;
+    }
+    
+    .profile-avatar-large {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 20px;
+        border: 4px solid #5A67D8;
+    }
+    
+    .profile-avatar-large-placeholder {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .profile-role {
+        color: #718096;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+    
+    .profile-info-section h4,
+    .profile-edit-section h4 {
+        font-size: 18px;
+        color: #2d3748;
+        margin-bottom: 20px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    .info-item i {
+        font-size: 20px;
+        color: #5A67D8;
+        margin-top: 4px;
+    }
+    
+    .info-label {
+        display: block;
+        font-size: 12px;
+        color: #a0aec0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    
+    .info-value {
+        display: block;
+        font-size: 16px;
+        color: #2d3748;
+        font-weight: 500;
+    }
+    
+    .profile-form {
+        max-width: 600px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        color: #2d3748;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+        margin-top: 10px;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

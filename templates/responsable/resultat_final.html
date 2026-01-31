@@ -1,0 +1,499 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Résultat Final - Responsable{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-header">
+        <div>
+            <h2><i class="fas fa-chart-line"></i> Résultat Final des Formations</h2>
+            <p class="result-subtitle">Vue d'ensemble de toutes les formations validées</p>
+        </div>
+        <a href="{% url 'responsable_export_pdf' %}" class="btn-export-pdf">
+            <i class="fas fa-file-pdf"></i> Exporter en PDF
+        </a>
+    </div>
+    
+    <!-- STATISTIQUES GLOBALES -->
+    <div class="global-stats">
+        <div class="global-stat-card">
+            <div class="stat-icon-large" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content-large">
+                <h3>{{ demandes_acceptees.count }}</h3>
+                <p>Demandes Acceptées</p>
+            </div>
+        </div>
+        
+        <div class="global-stat-card">
+            <div class="stat-icon-large" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div class="stat-content-large">
+                <h3>{{ formations_validees.count }}</h3>
+                <p>Formations Planifiées</p>
+            </div>
+        </div>
+        
+        <div class="global-stat-card">
+            <div class="stat-icon-large" style="background: linear-gradient(135deg, #f687b3 0%, #ed64a6 100%);">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-content-large">
+                <h3>{{ budget_total|floatformat:0 }} TND</h3>
+                <p>Budget Total</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- DEMANDES ACCEPTÉES -->
+    <div class="result-section">
+        <h3 class="result-section-title">
+            <i class="fas fa-clipboard-check"></i> Demandes Acceptées ({{ demandes_acceptees.count }})
+        </h3>
+        
+        <div class="demandes-accepted-grid">
+            {% for demande in demandes_acceptees %}
+            <div class="accepted-demande-card">
+                <div class="accepted-card-header">
+                    <div>
+                        <h4>{{ demande.directeur.user.get_full_name }}</h4>
+                        <p>{{ demande.directeur.direction.nom }}</p>
+                    </div>
+                    <span class="status-badge status-acceptee">Acceptée</span>
+                </div>
+                
+                <div class="accepted-card-body">
+                    <div class="accepted-stat">
+                        <i class="fas fa-book"></i>
+                        <span>{{ demande.get_nb_formations }} formation(s)</span>
+                    </div>
+                    <div class="accepted-stat">
+                        <i class="fas fa-users"></i>
+                        <span>{{ demande.get_nb_employes }} employé(s)</span>
+                    </div>
+                    <div class="accepted-stat">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>{{ demande.get_budget_total|floatformat:2 }} TND</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-message">
+                <i class="fas fa-info-circle"></i>
+                <p>Aucune demande acceptée pour le moment</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- FORMATIONS VALIDÉES -->
+    <div class="result-section">
+        <h3 class="result-section-title">
+            <i class="fas fa-graduation-cap"></i> Formations Validées ({{ formations_validees.count }})
+        </h3>
+        
+        {% for formation in formations_validees %}
+        <div class="formation-result-card">
+            <div class="formation-result-header">
+                <div class="formation-result-title">
+                    <h4>{{ formation.titre }}</h4>
+                    <span class="formation-organisme">{{ formation.organisme }}</span>
+                </div>
+                <div class="formation-result-badge">
+                    <span class="domain-badge">{{ formation.domaine }}</span>
+                    <span class="participants-count">{{ formation.employes_inscrits.count }} participants</span>
+                </div>
+            </div>
+            
+            <div class="formation-result-info">
+                <div class="formation-result-detail">
+                    <i class="fas fa-calendar"></i>
+                    <span>{{ formation.date_debut|date:"d/m/Y" }} - {{ formation.date_fin|date:"d/m/Y" }}</span>
+                </div>
+                <div class="formation-result-detail">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>{{ formation.lieu }}</span>
+                </div>
+                <div class="formation-result-detail">
+                    <i class="fas fa-clock"></i>
+                    <span>{{ formation.duree_jours }} jours</span>
+                </div>
+                <div class="formation-result-detail">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span><strong>{{ formation.get_budget_total|floatformat:2 }} TND</strong> ({{ formation.budget_unitaire|floatformat:2 }} × {{ formation.employes_inscrits.count }})</span>
+                </div>
+            </div>
+            
+            {% if formation.employes_inscrits.exists %}
+            <div class="formation-participants">
+                <h5>Participants :</h5>
+                <div class="participants-grid">
+                    {% for inscription in formation.employes_inscrits.all %}
+                    <div class="participant-item">
+                        {% if inscription.employe.photo %}
+                        <img src="{{ inscription.employe.photo.url }}" alt="{{ inscription.employe.get_full_name }}" class="participant-photo">
+                        {% else %}
+                        <div class="participant-avatar">{{ inscription.employe.prenom.0 }}{{ inscription.employe.nom.0 }}</div>
+                        {% endif %}
+                        <div class="participant-info">
+                            <strong>{{ inscription.employe.get_full_name }}</strong>
+                            <span>{{ inscription.employe.poste }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-message">
+            <i class="fas fa-info-circle"></i>
+            <p>Aucune formation validée pour le moment</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .result-container {
+        padding: 32px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+    }
+    
+    .result-header h2 {
+        font-size: 28px;
+        color: #2D3748;
+        margin: 0 0 8px 0;
+    }
+    
+    .result-subtitle {
+        color: #718096;
+        font-size: 14px;
+        margin: 0;
+    }
+    
+    .btn-export-pdf {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 28px;
+        background: linear-gradient(135deg, #E53E3E 0%, #C53030 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+    }
+    
+    .btn-export-pdf:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(229, 62, 62, 0.4);
+    }
+    
+    .global-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+    
+    .global-stat-card {
+        background: white;
+        padding: 32px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s;
+    }
+    
+    .global-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+    
+    .stat-icon-large {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 36px;
+        flex-shrink: 0;
+    }
+    
+    .stat-content-large h3 {
+        font-size: 36px;
+        font-weight: 700;
+        color: #2D3748;
+        margin: 0 0 8px 0;
+    }
+    
+    .stat-content-large p {
+        font-size: 14px;
+        color: #718096;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .result-section {
+        background: white;
+        padding: 32px;
+        border-radius: 16px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    
+    .result-section-title {
+        font-size: 22px;
+        color: #2D3748;
+        margin: 0 0 28px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #E2E8F0;
+    }
+    
+    .result-section-title i {
+        color: #5A67D8;
+        font-size: 26px;
+    }
+    
+    .demandes-accepted-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+    }
+    
+    .accepted-demande-card {
+        border: 2px solid #C6F6D5;
+        border-radius: 12px;
+        padding: 20px;
+        background: linear-gradient(135deg, #F0FFF4 0%, #C6F6D5 100%);
+        transition: all 0.3s;
+    }
+    
+    .accepted-demande-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(72, 187, 120, 0.2);
+    }
+    
+    .accepted-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+    
+    .accepted-card-header h4 {
+        margin: 0 0 4px 0;
+        font-size: 16px;
+        color: #2D3748;
+    }
+    
+    .accepted-card-header p {
+        margin: 0;
+        font-size: 13px;
+        color: #718096;
+    }
+    
+    .accepted-card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .accepted-stat {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: #2D3748;
+        font-weight: 500;
+    }
+    
+    .accepted-stat i {
+        color: #48BB78;
+        width: 20px;
+    }
+    
+    .formation-result-card {
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+        transition: all 0.3s;
+    }
+    
+    .formation-result-card:hover {
+        border-color: #CBD5E0;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+    
+    .formation-result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #F7FAFC;
+    }
+    
+    .formation-result-title h4 {
+        margin: 0 0 8px 0;
+        font-size: 20px;
+        color: #2D3748;
+    }
+    
+    .formation-organisme {
+        font-size: 14px;
+        color: #718096;
+    }
+    
+    .formation-result-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+    }
+    
+    .domain-badge {
+        padding: 6px 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .participants-count {
+        padding: 6px 16px;
+        background: #C6F6D5;
+        color: #22543D;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .formation-result-info {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    
+    .formation-result-detail {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: #4A5568;
+    }
+    
+    .formation-result-detail i {
+        color: #A0AEC0;
+        width: 20px;
+    }
+    
+    .formation-participants {
+        padding-top: 20px;
+        border-top: 2px solid #F7FAFC;
+    }
+    
+    .formation-participants h5 {
+        margin: 0 0 16px 0;
+        font-size: 16px;
+        color: #2D3748;
+    }
+    
+    .participants-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 12px;
+    }
+    
+    .participant-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #F7FAFC;
+        border-radius: 8px;
+        transition: background 0.2s;
+    }
+    
+    .participant-item:hover {
+        background: #EDF2F7;
+    }
+    
+    .participant-photo {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .participant-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    .participant-info {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .participant-info strong {
+        font-size: 14px;
+        color: #2D3748;
+    }
+    
+    .participant-info span {
+        font-size: 12px;
+        color: #718096;
+    }
+    
+    .empty-message {
+        text-align: center;
+        padding: 60px 20px;
+        color: #718096;
+    }
+    
+    .empty-message i {
+        font-size: 64px;
+        color: #CBD5E0;
+        margin-bottom: 16px;
+    }
+    
+    .empty-message p {
+        font-size: 16px;
+        margin: 0;
+    }
+</style>
+{% endblock %}

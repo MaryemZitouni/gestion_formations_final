@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Responsable - Gestion des Formations{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- STATS CARDS -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">Total Demandes</h3>
+                <p class="stat-value">{{ total_demandes }}</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> +{{ demandes_envoyees }} nouvelles
+                </span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">Formations Actives</h3>
+                <p class="stat-value">{{ total_formations }}</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> {{ formations_a_venir }} à venir
+                </span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-pink">
+            <div class="stat-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">Budget Total</h3>
+                <p class="stat-value">{{ budget_total|floatformat:0 }} TND</p>
+                <span class="stat-change negative">
+                    <i class="fas fa-arrow-down"></i> Dépensé
+                </span>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-card-purple">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-title">Employés</h3>
+                <p class="stat-value">{{ total_employes }}</p>
+                <span class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i> +15% ce mois
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MAIN DASHBOARD ROW -->
+    <div class="dashboard-row">
+        <!-- DEMANDES CHART -->
+        <div class="dashboard-card chart-card">
+            <div class="card-header">
+                <h3 class="card-title">Évolution des Demandes</h3>
+                <select class="chart-filter">
+                    <option>6 derniers mois</option>
+                    <option>3 derniers mois</option>
+                    <option>Ce mois</option>
+                </select>
+            </div>
+            <div class="card-body">
+                <canvas id="demandesChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- ACTIVITY PIE -->
+        <div class="dashboard-card activity-card">
+            <div class="card-header">
+                <h3 class="card-title">Statut des Demandes</h3>
+                <select class="chart-filter">
+                    <option>Ce mois</option>
+                </select>
+            </div>
+            <div class="card-body">
+                <div class="activity-chart">
+                    <canvas id="statutChart"></canvas>
+                    <div class="activity-total">
+                        <p class="activity-amount">{{ total_demandes }}</p>
+                        <p class="activity-label">Total</p>
+                    </div>
+                </div>
+                <div class="activity-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #5A67D8;"></span>
+                        <span class="legend-label">Envoyées</span>
+                        <span class="legend-value">{{ demandes_envoyees }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #48BB78;"></span>
+                        <span class="legend-label">En cours</span>
+                        <span class="legend-value">{{ demandes_en_cours }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #F687B3;"></span>
+                        <span class="legend-label">Traitées</span>
+                        <span class="legend-value">{{ demandes_traitees }}</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #F6AD55;"></span>
+                        <span class="legend-label">En attente</span>
+                        <span class="legend-value">{{ demandes_en_attente }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BOTTOM ROW -->
+    <div class="dashboard-row">
+        <!-- DERNIÈRES DEMANDES -->
+        <div class="dashboard-card transaction-card">
+            <div class="card-header">
+                <h3 class="card-title">Dernières Demandes</h3>
+                <div class="transaction-tabs">
+                    <button class="tab-btn active">Récentes</button>
+                    <button class="tab-btn">Anciennes</button>
+                    <button class="tab-btn">Plus</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Directeur</th>
+                            <th>Direction</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for demande in dernieres_demandes %}
+                        <tr onclick="window.location='{% url 'responsable_demande_detail' demande.id %}'" style="cursor: pointer;">
+                            <td>
+                                <div class="transaction-receiver">
+                                    <div class="receiver-icon">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                    <span>{{ demande.directeur.user.get_full_name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="transaction-type">{{ demande.directeur.direction.nom }}</span>
+                            </td>
+                            <td>{{ demande.date_demande|date:"d M Y" }}</td>
+                            <td>
+                                <span class="status-badge status-{{ demande.statut }}">
+                                    {{ demande.get_statut_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-inbox" style="font-size: 48px; color: #cbd5e0; margin-bottom: 16px;"></i>
+                                <p style="color: #718096;">Aucune demande pour le moment</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- ACTIONS RAPIDES -->
+        <div class="dashboard-card goals-card">
+            <div class="card-header">
+                <h3 class="card-title">Actions Rapides</h3>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'responsable_formation_create' %}" class="quick-action-item">
+                    <div class="goal-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div class="goal-content">
+                        <h4 class="goal-title">Nouvelle Formation</h4>
+                        <p class="goal-amount">Créer une formation</p>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                
+                <a href="{% url 'responsable_employe_create' %}" class="quick-action-item">
+                    <div class="goal-icon" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="goal-content">
+                        <h4 class="goal-title">Nouvel Employé</h4>
+                        <p class="goal-amount">Ajouter un employé</p>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                
+                <a href="{% url 'responsable_demandes_list' %}" class="quick-action-item">
+                    <div class="goal-icon" style="background: linear-gradient(135deg, #f687b3 0%, #ed64a6 100%);">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="goal-content">
+                        <h4 class="goal-title">Gérer Demandes</h4>
+                        <p class="goal-amount">{{ demandes_envoyees }} en attente</p>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                
+                <a href="{% url 'responsable_resultat_final' %}" class="quick-action-item">
+                    <div class="goal-icon" style="background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="goal-content">
+                        <h4 class="goal-title">Résultat Final</h4>
+                        <p class="goal-amount">Export PDF</p>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Chart des demandes
+    const ctxDemandes = document.getElementById('demandesChart');
+    if (ctxDemandes) {
+        const chartDemandes = new Chart(ctxDemandes.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
+                datasets: [{
+                    label: 'Demandes reçues',
+                    data: [3, 5, 8, 12, 15, {{ total_demandes|default:0 }}],
+                    borderColor: '#5A67D8',
+                    backgroundColor: 'rgba(90, 103, 216, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: '#5A67D8',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#2D3748',
+                        padding: 12,
+                        titleFont: {
+                            size: 14
+                        },
+                        bodyFont: {
+                            size: 16
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(203, 213, 224, 0.3)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#718096'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#718096'
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Chart du statut
+    const ctxStatut = document.getElementById('statutChart');
+    if (ctxStatut) {
+        const chartStatut = new Chart(ctxStatut.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Envoyées', 'En cours', 'Traitées', 'En attente'],
+                datasets: [{
+                    data: [
+                        {{ demandes_envoyees|default:0 }}, 
+                        {{ demandes_en_cours|default:0 }}, 
+                        {{ demandes_traitees|default:0 }},
+                        {{ demandes_en_attente|default:0 }}
+                    ],
+                    backgroundColor: ['#5A67D8', '#48BB78', '#F687B3', '#F6AD55'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#2D3748',
+                        padding: 12,
+                        titleFont: {
+                            size: 14
+                        },
+                        bodyFont: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+<style>
+    .quick-action-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        border-radius: 12px;
+        background: #f7fafc;
+        margin-bottom: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s ease;
+    }
+    
+    .quick-action-item:hover {
+        background: #edf2f7;
+        transform: translateX(4px);
+    }
+    
+    .quick-action-item .goal-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+    }
+    
+    .quick-action-item .goal-content {
+        flex: 1;
+    }
+    
+    .quick-action-item .goal-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #2d3748;
+        margin: 0 0 4px 0;
+    }
+    
+    .quick-action-item .goal-amount {
+        font-size: 13px;
+        color: #718096;
+        margin: 0;
+    }
+    
+    .quick-action-item > i {
+        color: #cbd5e0;
+        font-size: 18px;
+    }
+</style>
+{% endblock %}

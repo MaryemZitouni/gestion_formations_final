@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Désactiver Employé{% endblock %}
+
+{% block content %}
+<div class="confirm-container">
+    <div class="confirm-card">
+        <div class="confirm-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        
+        <h2>Confirmer la désactivation</h2>
+        
+        <p class="confirm-message">
+            Êtes-vous sûr de vouloir désactiver l'employé <strong>{{ employe.get_full_name }}</strong> ?
+        </p>
+        
+        <div class="employe-info-box">
+            <div class="info-row">
+                <span class="info-label">Nom complet :</span>
+                <span class="info-value">{{ employe.get_full_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Direction :</span>
+                <span class="info-value">{{ employe.direction.nom }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Poste :</span>
+                <span class="info-value">{{ employe.poste }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email :</span>
+                <span class="info-value">{{ employe.email }}</span>
+            </div>
+        </div>
+        
+        <div class="confirm-actions">
+            <a href="{% url 'responsable_employes_list' %}" class="btn-cancel-confirm">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-confirm-delete">
+                    <i class="fas fa-user-slash"></i> Désactiver
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .confirm-container {
+        padding: 60px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 200px);
+    }
+    
+    .confirm-card {
+        background: white;
+        border-radius: 16px;
+        padding: 48px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+    
+    .confirm-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #FED7D7;
+        color: #E53E3E;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        margin: 0 auto 24px;
+    }
+    
+    .confirm-card h2 {
+        font-size: 28px;
+        color: #2D3748;
+        margin: 0 0 16px 0;
+    }
+    
+    .confirm-message {
+        font-size: 16px;
+        color: #4A5568;
+        margin-bottom: 32px;
+        line-height: 1.6;
+    }
+    
+    .employe-info-box {
+        background: #F7FAFC;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 32px;
+        text-align: left;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #E2E8F0;
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #718096;
+        font-size: 14px;
+    }
+    
+    .info-value {
+        color: #2D3748;
+        font-size: 14px;
+    }
+    
+    .confirm-actions {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+    }
+    
+    .btn-cancel-confirm {
+        padding: 14px 32px;
+        background: #F7FAFC;
+        color: #4A5568;
+        text-decoration: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-cancel-confirm:hover {
+        background: #EDF2F7;
+    }
+    
+    .btn-confirm-delete {
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #E53E3E 0%, #C53030 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: transform 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-confirm-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(229, 62, 62, 0.3);
+    }
+</style>
+{% endblock %}
